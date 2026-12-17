@@ -2,9 +2,103 @@
 // INPUT, AUDIO & GLOBAL SETUP
 // ============================================================
 
+const cropAssetIds = [
+  "wheat", "potato", "turnip", "carrot", "lettuce",
+  "tomato", "corn", "celery", "greenbeans", "blackberry",
+  "leek", "broccoli", "redonion", "garlic", "strawberry",
+  "cauliflower", "beetroot", "redpepper", "asparagus", "pumpkin",
+  "redcabbage", "zucchini", "raspberry", "chili", "sunflower"
+];
+const playerAssetAngles = ["0", "45", "90", "135", "180"];
+const gameImageAssets = [
+  "Grass.png",
+  "bag-icon.png",
+  "menu-icon.png",
+  "store-icon.png",
+  "shop-icon.png",
+  "profile.png",
+  ...Array.from({ length: 9 }, (_, index) => `dirt/dirt_${String(index + 1).padStart(2, "0")}.png`),
+  ...playerAssetAngles.flatMap(angle => [
+    `idle${angle}.png`,
+    `walk${angle}.png`,
+    ...Array.from({ length: 5 }, (_, index) => `walk${angle}.${index + 1}.png`)
+  ]),
+  ...cropAssetIds.flatMap(cropId => [
+    ...Array.from({ length: 4 }, (_, index) => `crops, seeds, signs, items/${cropId}${index + 1}.png`),
+    `crops, seeds, signs, items/${cropId}-item.png`,
+    `crops, seeds, signs, items/${cropId}-seeds.png`,
+    `crops, seeds, signs, items/${cropId}-sign.png`
+  ])
+];
+const gameAudioAssets = [
+  "background-music.mp3",
+  ...[
+    "buttonpress", "buying", "correct", "harvesting", "incorrect", "levelup",
+    "open-close-inventory", "planting", "quest-complete", "selling", "timed-mode-end"
+  ].map(name => `sfx/${name}.mp3`)
+];
+
+const loadingScreen = document.getElementById("asset-loading-screen");
+const loadingBar = document.getElementById("asset-loading-bar");
+const loadingPercentage = document.getElementById("asset-loading-percentage");
+
+function settleWithTimeout(promise, timeoutMs = 15000) {
+  let timeoutId;
+  const timeout = new Promise(resolve => {
+    timeoutId = setTimeout(resolve, timeoutMs);
+  });
+
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+}
+
+function preloadImage(src) {
+  return settleWithTimeout(new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => {
+      if (typeof image.decode === "function") {
+        image.decode().catch(() => {}).finally(resolve);
+      } else {
+        resolve();
+      }
+    };
+    image.onerror = resolve;
+    image.src = src;
+  }));
+}
+
+function preloadAudio(src) {
+  return settleWithTimeout(fetch(src).then(response => {
+    if (!response.ok) return;
+    return response.blob();
+  }).catch(() => {}));
+}
+
+function preloadGameAssets() {
+  const assets = [
+    ...gameImageAssets.map(src => ({ src, preload: preloadImage })),
+    ...gameAudioAssets.map(src => ({ src, preload: preloadAudio }))
+  ];
+  let completed = 0;
+
+  return Promise.all(assets.map(asset => asset.preload(asset.src).then(() => {
+    completed += 1;
+    const percentage = Math.round((completed / assets.length) * 100);
+    loadingBar.style.width = `${percentage}%`;
+    loadingPercentage.textContent = `${percentage}%`;
+  }))).then(() => {
+    loadingBar.style.width = "100%";
+    loadingPercentage.textContent = "100%";
+  });
+}
+
+preloadGameAssets().finally(() => {
+  loadingScreen.classList.add("is-fading");
+  setTimeout(() => loadingScreen.remove(), 500);
+});
+
 // state tracker for 4 primary movement keys (arrow keys and WASD)
 const movement = {
-    up: false, 
+    up: false,
     down: false,
     left: false,
     right: false
