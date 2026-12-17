@@ -25,11 +25,28 @@
   <div id="main-scene">
     <div id="asset-loading-screen" role="status" aria-live="polite" aria-label="Loading game assets">
       <div class="asset-loading-content">
-        <div class="asset-loading-title">Loading...</div>
-        <div class="asset-loading-track" aria-hidden="true">
-          <div id="asset-loading-bar" class="asset-loading-bar"></div>
+        <div id="title-screen" class="title-screen">
+          <div class="game-logo-placeholder" aria-label="Game logo placeholder">LOGO</div>
+          <div class="title-menu">
+            <button id="continue-game-btn" class="title-menu-btn" type="button">Continue</button>
+            <button id="new-game-btn" class="title-menu-btn" type="button">New Game</button>
+          </div>
         </div>
-        <div id="asset-loading-percentage" class="asset-loading-percentage">0%</div>
+        <div id="asset-loading-content" class="asset-loading-progress" hidden>
+          <div class="asset-loading-title">Loading...</div>
+          <div class="asset-loading-track" aria-hidden="true">
+            <div id="asset-loading-bar" class="asset-loading-bar"></div>
+          </div>
+          <div id="asset-loading-percentage" class="asset-loading-percentage">0%</div>
+        </div>
+      </div>
+      <div id="new-game-confirmation" class="new-game-confirmation hidden" role="dialog" aria-modal="true"
+        aria-labelledby="new-game-confirmation-text">
+        <p id="new-game-confirmation-text">Are you sure you want to start a new game? Your current progress will be overwritten.</p>
+        <div class="new-game-confirmation-actions">
+          <button id="cancel-new-game-btn" class="confirmation-btn" type="button" aria-label="Cancel" title="Cancel">X</button>
+          <button id="confirm-new-game-btn" class="confirmation-btn" type="button" aria-label="Start new game" title="Start new game">&#10003;</button>
+        </div>
       </div>
     </div>
     <div id="top-bar"> <!-- heads-up display -->

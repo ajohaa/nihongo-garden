@@ -37,6 +37,148 @@ body {
   text-align: center;
 }
 
+.new-game-confirmation {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(330px, calc(100% - 48px));
+  box-sizing: border-box;
+  padding: 16px;
+  border: 3px solid #5c3a1f;
+  border-radius: 12px;
+  background: #fff6e9;
+  color: #4a2f14;
+  text-align: center;
+  box-shadow: 0 6px 0 rgba(92, 58, 31, 0.45);
+  font-size: 16px;
+  line-height: 1.25;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.96);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
+}
+
+.new-game-confirmation.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.new-game-confirmation p {
+  margin: 0 0 14px;
+}
+
+.new-game-confirmation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.confirmation-btn {
+  width: 48px;
+  height: 48px;
+  border: 3px solid #5c3a1f;
+  border-radius: 12px;
+  background: #d28c41;
+  color: #fff6e9;
+  font-family: inherit;
+  font-size: 25px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #5c3a1f;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.confirmation-btn:hover,
+.confirmation-btn:focus-visible {
+  background: #b87532;
+}
+
+.confirmation-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #5c3a1f;
+}
+
+.title-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.title-screen.is-leaving {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+
+.game-logo-placeholder {
+  display: grid;
+  place-items: center;
+  width: min(360px, 100%);
+  height: 150px;
+  border: 3px dashed #5c3a1f;
+  border-radius: 12px;
+  background: rgba(255, 246, 233, 0.72);
+  color: #5c3a1f;
+  font-size: 48px;
+  letter-spacing: 6px;
+}
+
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(260px, 100%);
+}
+
+.title-menu-btn {
+  min-height: 48px;
+  border: 3px solid #5c3a1f;
+  border-radius: 12px;
+  background: #fff6e9;
+  color: #4a2f14;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #5c3a1f;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.title-menu-btn:hover,
+.title-menu-btn:focus-visible {
+  background: #ffe6bd;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #5c3a1f;
+}
+
+.title-menu-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #5c3a1f;
+}
+
+.asset-loading-progress {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.asset-loading-progress.is-entering {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.asset-loading-progress[hidden] {
+  display: none;
+}
+
 .asset-loading-title {
   margin-bottom: 18px;
   font-size: 32px;

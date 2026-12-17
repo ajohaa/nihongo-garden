@@ -41,6 +41,16 @@ const gameAudioAssets = [
 const loadingScreen = document.getElementById("asset-loading-screen");
 const loadingBar = document.getElementById("asset-loading-bar");
 const loadingPercentage = document.getElementById("asset-loading-percentage");
+const titleScreen = document.getElementById("title-screen");
+const loadingProgress = document.getElementById("asset-loading-content");
+const continueGameButton = document.getElementById("continue-game-btn");
+const newGameButton = document.getElementById("new-game-btn");
+const newGameConfirmation = document.getElementById("new-game-confirmation");
+const cancelNewGameButton = document.getElementById("cancel-new-game-btn");
+const confirmNewGameButton = document.getElementById("confirm-new-game-btn");
+let gameStarted = false;
+let loadingStarted = false;
+let titleScreenInitialized = false;
 
 function settleWithTimeout(promise, timeoutMs = 15000) {
   let timeoutId;
@@ -91,10 +101,79 @@ function preloadGameAssets() {
   });
 }
 
-preloadGameAssets().finally(() => {
-  loadingScreen.classList.add("is-fading");
-  setTimeout(() => loadingScreen.remove(), 500);
-});
+function startAssetLoading() {
+  if (loadingStarted) return;
+  loadingStarted = true;
+  gameStarted = true;
+  titleScreen.classList.add("is-leaving");
+  loadingScreen.setAttribute("aria-label", "Loading game assets");
+  loadingBar.style.width = "0%";
+  loadingPercentage.textContent = "0%";
+
+  setTimeout(() => {
+    titleScreen.hidden = true;
+    loadingProgress.hidden = false;
+    requestAnimationFrame(() => loadingProgress.classList.add("is-entering"));
+
+    preloadGameAssets().finally(() => {
+      loadingScreen.classList.add("is-fading");
+      setTimeout(() => loadingScreen.remove(), 500);
+    });
+  }, 220);
+}
+
+function hasSavedGame() {
+  try {
+    return Boolean(localStorage.getItem("kanaGardenGameState"));
+  } catch (error) {
+    console.error("Failed to read save data:", error);
+    return false;
+  }
+}
+
+function closeNewGameConfirmation() {
+  newGameConfirmation.classList.remove("is-visible");
+  setTimeout(() => newGameConfirmation.classList.add("hidden"), 180);
+  newGameButton.focus();
+}
+
+function confirmNewGame() {
+  newGameConfirmation.classList.remove("is-visible");
+  setTimeout(() => newGameConfirmation.classList.add("hidden"), 180);
+  resetGameState();
+  startAssetLoading();
+}
+
+function initializeTitleScreen() {
+  if (titleScreenInitialized) return;
+  titleScreenInitialized = true;
+
+  const savedGameExists = hasSavedGame();
+  continueGameButton.hidden = !savedGameExists;
+
+  continueGameButton.addEventListener("click", () => {
+    loadGameState();
+    startAssetLoading();
+  });
+
+  newGameButton.addEventListener("click", () => {
+    if (savedGameExists) {
+      newGameConfirmation.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        newGameConfirmation.classList.add("is-visible");
+        confirmNewGameButton.focus();
+      });
+      return;
+    }
+
+    confirmNewGame();
+  });
+
+  cancelNewGameButton.addEventListener("click", closeNewGameConfirmation);
+  confirmNewGameButton.addEventListener("click", confirmNewGame);
+}
+
+initializeTitleScreen();
 
 // state tracker for 4 primary movement keys (arrow keys and WASD)
 const movement = {
@@ -1888,6 +1967,51 @@ function autosave() {
   setInterval(saveGameState, 30000); 
 }
 
+function resetGameState() {
+  localStorage.removeItem("kanaGardenGameState");
+
+  playerLevel = 1;
+  currentEXP = 0;
+  expNeededForLevelUp = 100;
+  totalCorrectAnswers = 0;
+  playerWallet = 10;
+  playerInventory = {
+    wheatSeeds: 0,
+    harvestedWheat: 0
+  };
+  gardenPlots = [createGardenPlot(1)];
+  gardenPlots[0].plants[0] = {
+    cropType: "wheat",
+    image: "crops, seeds, signs, items/wheat4.png",
+    questionsAnswered: 3,
+    currentStage: 3
+  };
+  initQuests();
+  musicSlider.value = "100";
+  sfxSlider.value = "100";
+  backgroundMusic.volume = 1;
+  Object.values(sfxAudioMap).forEach(audio => {
+    audio.volume = 1;
+  });
+  currentQuestion = null;
+  currentMode = "free";
+  isGamePaused = false;
+  nearbyInteraction = null;
+  plantingTarget = null;
+  if (timedCountdownInterval) {
+    clearInterval(timedCountdownInterval);
+  }
+  timedCountdownInterval = null;
+  secondsRemaining = 60;
+  timedSessionCorrectCount = 0;
+
+  updateHUD();
+  renderGardenPlots();
+  renderInventory();
+  renderQuests();
+  saveGameState();
+}
+
 function loadGameState() {
   const savedState = localStorage.getItem("kanaGardenGameState");
   if (savedState) {
@@ -1924,5 +2048,7 @@ function loadGameState() {
   }
 }
 
-window.addEventListener("beforeunload", saveGameState);
-window.addEventListener("load", loadGameState);
+window.addEventListener("beforeunload", () => {
+  if (gameStarted) saveGameState();
+});
+window.addEventListener("load", initializeTitleScreen);
